@@ -1,0 +1,31 @@
+# Files to ignore
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.DS_Store
+
+# Extensions to ignore - toggle on and off as required
+*.html
+# *.png
+# *.jpg
+# *.jpeg
+# *.eps
+# *.pdf
+# *.bmp
+# *.svg
+# *.tiff
+*.Rproj
+
+# Folders to ignore
+archive/
+outputs/
+output/
+
+# Keywords to ignore
+*archive
+*scratch
+*tutor*
+*_files
+.httr-oauth
+.quarto

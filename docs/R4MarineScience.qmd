@@ -1,0 +1,485 @@
+---
+title: "R4MarineScience"
+format: 
+  html:
+    code-overflow: wrap
+editor: visual
+author: "Ernie Tham *(14331842)*"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+---
+
+------------------------------------------------------------------------
+
+# R4Marine Science Workshop Workbook📖
+
+**MB5370: Techniques in Marine Science 1**
+
+------------------------------------------------------------------------
+
+```{r, echo = FALSE, escape = FALSE}
+
+#==================== QUARTO FORMATTING CHEATSHEET ====================
+
+# YAML HEADER TEMPLATE
+# ---------------------------------------------------------------------
+# title: "R4MarineScience"
+# format: 
+  # html:
+    # code-overflow: wrap
+# editor: visual
+# author: "Ernie Tham *(14331842)*"
+# date: "`r format(Sys.time(), '%d %B, %Y')`"
+
+# Note: html must be tabbed once, and code-overflow tabbed twice for the document to render. This allows for text in the document to be wrapped, making it neater to read.
+
+
+# HEADINGS
+# ---------------------------------------------------------------------
+# Enter number of # and then press space key.
+
+# # Heading 1
+# ## Heading 2
+# ### Heading 3
+# #### Heading 4
+# ##### Heading 5
+# ###### Heading 6
+
+
+# TEXT FORMATTING
+# ---------------------------------------------------------------------
+# Subscript and superscript require the "escape = FALSE" arguement to 
+# prevent the formatting commands from being treated as special 
+# characters.
+
+# **Bold text**
+# *Italic text*
+# ***Bold and italic text***
+# ~~Strikethrough~~
+# `Inline code`
+# Sub~scr~ipt
+# Super^scr^ipt
+
+
+# SYMBOLS
+# ---------------------------------------------------------------------
+# In the header section you can find the "Insert" menu.
+# Insert -> Special Characters -> Emoji/Unicode
+
+
+# PARAGRAPHING
+# ---------------------------------------------------------------------
+# Non-breaking space = [Ctrl + Space]
+  # A non-breaking space keeps two words together.
+# Hard line break = [Shift + Enter]
+  # Creates a new line WITHOUT starting a new paragraph.
+# New paragraph = [Enter twice]
+  # Creates a completely new paragraph.
+
+
+# BULLETS & LISTS
+# ---------------------------------------------------------------------
+# Bullets:
+ # - Item 1
+ # - Item 2
+   # - Item 3 [Enter + Tab]
+# Lists:
+ # 1. First item
+ # 2. Second item
+ # 3. Third item
+
+
+# IMAGES & LINKS
+# ---------------------------------------------------------------------
+# Link = [Ctrl + K]
+# Images = [Shift + Ctrl + I]
+
+
+# REFERENCING
+# ---------------------------------------------------------------------
+# Footnote = [Shift + Ctrl + F7]
+# Citation = [Shift-Ctrl-F8]
+
+
+# CODING
+# ---------------------------------------------------------------------
+# Code chunk = [```{r} + enter] OR Ctrl-Alt-I
+# Inline code = `Enter code here`
+
+
+
+# CODING CHUNK OPTIONS
+# ---------------------------------------------------------------------
+# Insert the following options into {r, [option]} and set the following
+# to [= TRUE] or [= FALSE].
+# Echo = shows/hide the R code. The output will always be displayed.
+# Eval = FALSE. Shows the code but doesn't run it.
+# Include = FALSE. Runs the code but shows neither the code nor output.
+# Output = FALSE. Runs the code but doesn't show the output.
+# Warning = FALSE. Hides warnings.
+# Messages = FALSE. Hides messages.
+# fig.width=8, fig.height=5. Changes figure dimensions.
+# Escape = FALSE. Disables auto-conversion of special markup characters 
+# {r setup} = Tells Quarto how we want R code and its output to be 
+# handled throughout the document.
+
+```
+
+### Introduction
+
+\[Workshop 1 and 2, \]
+
+### Setup & Formatting
+
+To prepare the document for the workshops, we first need to create a setup chunk to tell RStudio how to deal with code chunks and their output in the Quarto document. The environment will also need to be purged to remove any objects or variables from previous work, giving us a clean environment without the risk of our code being affected by pre-existing objects.
+
+```{r, echo=TRUE, output=FALSE}
+#Checking and purging the environment.
+objects() #Checking pre-existing objects.
+rm(list = ls()) #Purging global environment.
+objects() #Confirming successful purge.
+```
+
+```{r setup, echo=TRUE}
+#Configuring global default settings for code chunks.
+knitr::opts_chunk$set(
+  echo = TRUE,
+  include = TRUE,
+  message = FALSE,
+  warning = FALSE)
+```
+
+------------------------------------------------------------------------
+
+### Workshop 1: Foundations of Data Science — Wrangling and Plotting
+
+##### Learning how to import and loading data sets
+
+Before we attempt to import and load the data sets, we need to install the relevant packages that allow us read and manipulate data sets.
+
+```{r}
+#If the following packages haven't been installed already, do so in the console window.Install functions below have been marked with a # to comment and prevent the code from running every time.
+
+  #install.packages("here")
+  #install.packages("tidyverse")
+  #install.packages("readxl")
+
+#Now that we have the packages installed, load it in using the library function.
+library(tidyverse) #Package was designed for data wrangling and manipulation.
+library(readxl) #Package that allows the reading of Excel files.
+```
+
+Permanent data files are long, flat strings of plain text and to convert them into a data table, individual points must be separated by something called a **delimiter**.
+
+There are different types:
+
+1.  CSV (,). Comma-Separated Values.
+
+2.  TSV (\\t) or (tab). Tab-Separated Values.
+
+3.  .xlsx or .xls. Excel Spreadsheets.
+
+Practicing importing the different file types:
+
+```{r}
+#Importing different types of data files in order of the list above.
+  
+  #1. CSV
+  benthic_cover <- read_csv(here::here("data/workshop1/reef_cover_log.csv"))
+  
+  #2. TSV
+  acoustic_stream <- read_tsv(here::here("data/workshop1/acoustic_telemetry_stream.txt"))
+  
+  #3. TSV
+  fisheries_annual <- read_excel(here::here("data/workshop1/fish_catch_data.xlsx"), sheet = "Commercial_2026") 
+  #With multi-paged Excel sheets, specify the sheet you want to import.
+```
+
+Importing messy data, and the need for data manipulation and wrangling.
+
+```{r}
+#In the mangrove data set, the first couple of lines in the Excel sheet contains written notes. This causes an error in the "read_csv()" function, as it reads the first line and assumes that it contains the column names.
+
+#Hence, we need to manipulate the import function to successfully bring the data into our environment.
+mangrove_data <- read_csv(
+  here::here("data/workshop1/mangrove_survey_raw.csv"),
+  skip = 5,   # Skip the first 5 lines of field notes.
+  na = c(".", "NA", "9999", "ND", "blank"))  # Converts anomalies in the data set to true NA.
+```
+
+##### Data frame architecture: modern Tidyverse Tibbles VS legacy R tables
+
+When data is imported into RStudio, it can be stored in your environment memory in 2 ways: a Legacy Base R data.frame, or a tibble if you're using modern tidyverse commands. Understanding how these two data frame types operate is important for error diagnostics.
+
+| Functional Behaviour | R Data Frame | Modern Tidyverse |
+|------------------------|------------------------|------------------------|
+| Console Output | Prints every row and column. May cause freezing if the table is too large | Limits printing to the first 10 rows and columns, fit to the width of your screen. Summarizes the hidden rows cleanly. |
+| Vector Verification | Prints only text names of column fields. To view more infomation, additional independent functions must be run. E.g. str() or class() | Prints the variable vector type beneath the column names. E.g \`\<chr\>\`, \`\<dbl\>\`, \`\<fct\>\`. |
+| Partial Matching Trap | Allows partial matching. For example: if there's a column named salinity_ppt, calling df\$sal will silently extract the column name without warning. R silently guesses which column you're referring to, allowing typing errors to go unnoticed and it may mess up your results. | Disallows partial matching. Requires the full column name, and if it doesn't match, it will return"NULL" and tell you that the column doesn't exist. |
+
+```{r}
+#To compare and visualise the difference we first need to convert the pre-existing tibble into a legacy data frame.
+benthic_cover_df <- as.data.frame(benthic_cover)
+
+#Printing the outputs to display the differece
+print(benthic_cover_df) #R Legacy
+print(benthic_cover) #Tibble
+
+```
+
+##### Data wrangling: initialization
+
+Before we start modifying the data, we first need to understand the data set and what we're dealing with. We can use the glimpse()/str() function and summary() to give us more insight into our data set. Once we've done that, we can then clean and organize the data to find patterns in the data and interpret those findings.
+
+```{r}
+#Installing the data package (in console)
+  #install.packages("palmerpenguins")
+
+#Loading the data package for this exercise.
+  library(palmerpenguins) #Has two datasets: raw data and clean data.
+  data("penguins")
+  
+#Examining the structure of the dataset. An essential step when loading a new data set.
+  glimpse(penguins) #tidyverse method
+  str(penguins) #R legacy method
+```
+
+Using the glimpse function, we can map out the entire architectural anatomy of your data set. The variable vector types listed in the example above are:
+
+- \<fct\> factor = categorical groupings with a fixed set of possible categories. (E.g. species \[categorical grouping\] and Adelie, Chinstrap, and Gentoo \[fixed set of possible categories\].
+
+- \<dbl\> double = Numbers that have decimals. Typically measurements. (E.g. bill_length_mm)
+
+- \<int\> integer = Whole numbers only. Used for counting or measurements. (E.g. body_mass_g and flipper_legnth_mm)
+
+```{r}
+#Explores the data set contents and generates a summary. It reports the presence of explicit missing indicators (NA) counts.
+summary(penguins)
+```
+
+In essence:
+
+- Glimpse = tells you what your data set looks like
+
+- Summary = tells you what the values in your data set look like. Tells you NA values.
+
+##### Data wrangling: data manipulation
+
+Attribute isolation using the select() function.
+
+```{r}
+
+##Columns##
+
+#Sometimes ecological data tables have duplicate records. This function allows you to vertically slice your dataset, dropping columns based on variable names
+morphology_metrics <- select(penguins, species, bill_length_mm, bill_depth_mm, body_mass_g)
+glimpse(morphology_metrics)
+
+#Using a ":" between two column names will select the range of columns between them.
+spatial_block <- select(penguins, species:bill_length_mm)
+
+#To cleanup a single column but preserve the rest, use the "-" sign.
+clean_scientific_fields <- select(penguins, -year)
+```
+
+Sifting rows with filter() function.
+
+```{r}
+##Rows##
+
+#Like the select() function, filter allows you to isolate rows in your dataset. R evaluates every row against your logical expressions, retaining those that are TRUE and dropping those that are FALSE or NA.
+
+#Isolating observations belonging to a single categorical group.
+adelie_cohort <- filter(penguins, species == "Adelie")
+
+#Filtering observations that cross a certain numerical threshold.
+heavy_penguins <- filter(penguins, body_mass_g > 4500)
+
+#Having multiple filtering criterias.
+biscoe_gentoo <- filter(penguins, species == "Gentoo" & island == "Biscoe") #Preserves records matching Gentoo penguins sampled explicitly on Biscoe Island. This is like an intersection in a Venn diagram.
+
+#Finding records to match multiple criterias.
+sub_islands <- filter(penguins, island %in% c("Dream", "Torgersen"))
+#This is like a union in a Venn diagram.
+```
+
+Ordering sequences with arrange()
+
+```{r}
+#This function is useful for sorting the configuration of of rows within your data frame. It can help with inspecting size hierarchies or chronological ordering.
+
+#Rearranging by bodymass (ascending: lightest first)
+lightest_first <- arrange(penguins, body_mass_g)
+
+#Rearranging by bodymass (descending: heaviest first)
+heaviest_first <- arrange(penguins, desc(body_mass_g))
+
+#Rearranging via multiple criterias
+stratified_morphology <- arrange(penguins, species, desc(bill_length_mm))
+#This will group penguin observations by species and then sort these groups by largest to smallest bill legnth.
+
+```
+
+Skipping intermediate values of a series of transformation using the pipe (\|\>)
+
+```{r}
+#Performing data operations one step at a time can quickly clutter your environment with intermediate values.
+
+#Without using pipe
+penguins_subset <- mutate(penguins, bill_ratio = bill_length_mm / bill_depth_mm)
+penguins_final <- filter(penguins_subset, species == "Adelie")
+
+#With the pipe function
+penguins_final <- penguins |>
+  mutate(bill_ratio = bill_length_mm / bill_depth_mm) |>
+  filter(species == "Adelie")
+
+#Note: While the syntax for pipe is "| + >", the tidyverse apckage magrittr uses %>%.
+```
+
+Using mutate() to generate new attributes
+
+```{r}
+#In ecology and marine science, we often need to calculate new variables from the existing data we have. We can do this using the mutate() function to modify existing attributes.
+```
+
+##### Data wrangling: Missing values and data aggregation
+
+Using the group_by and summarise
+
+```{r}
+#Grouping penguins by species
+Grouped_penguins <- group_by(penguins, species)
+print(Grouped_penguins)
+
+#Creating a summary table of mean mass by penguin species
+species_mass_summary <- summarise(Grouped_penguins,
+                                  mean_mass_g = mean(body_mass_g)
+)
+print(species_mass_summary)
+
+#The initial summary table printed failed due to the presence of N.A. values. An R feature called "Missing Trap Value" causes a single observation of N.A. used in aggregation functions such as mean(), sd(), sum() to return N.A. as the output to protect users from miscalculating data. 
+
+
+#Using na.rm = TRUE to remove N.A. values from the calculation.
+Penguin_summary <- penguins |>
+  filter(!is.na(sex)) |> #Removes NA classification for the sex of penguin species. Removes rows with missing values in the sex column.
+  group_by(species, sex) |>
+  summarise(mean_mass_g = mean(body_mass_g, na.rm = TRUE),
+            sd_mass_g = sd(body_mass_g, na.rm = TRUE),
+            n = n())
+
+print(Penguin_summary)
+```
+
+
+Parallel and Direct Plotting
+
+```{r}
+#| label: body-size-shape
+#| layout-ncol: 2
+
+#Creating a summary table
+islands_mass_summary <- penguins |>
+  filter(!is.na(sex)) |>
+  group_by(species, island) |>
+  summarise(mean_mass_g = mean(body_mass_g, na.rm = TRUE),
+            sd_mass_g = sd(body_mass_g, na.rm = TRUE),
+            n = n(),
+            .groups = "drop")
+print(islands_mass_summary)
+
+#Visualing the data using a boxplot
+ggplot(islands_mass_summary, aes(x = species, y = mean_mass_g, colour = island)) +
+  geom_point(position = position_dodge(width = 0.75), size = 3) +
+  geom_errorbar(aes(ymin = mean_mass_g - sd_mass_g, ymax = mean_mass_g + sd_mass_g),
+                position = position_dodge(width = 0.75), width = 0.2) +
+  labs(title = "Mean Body Mass of Penguins by Species and Island",
+       subtitle = "Error bars represent standard deviation",
+       x = "Species",
+       y = "Mean Body Mass (g)") +
+  theme_minimal()
+```
+
+```{r}
+#Direct plotting pipes these two processes together
+mass_compare_plot <- penguins |>
+  filter(!is.na(sex)) |>
+  group_by(species, island) |>
+  summarise(mean_mass_g = mean(body_mass_g, na.rm = TRUE),
+            sd_mass_g = sd(body_mass_g, na.rm = TRUE),
+            n = n(),
+            .groups = "drop")|>
+ggplot(aes(x = species, y = mean_mass_g, colour = island)) +
+  geom_point(position = position_dodge(width = 0.75), size = 3) +
+  geom_errorbar(aes(ymin = mean_mass_g - sd_mass_g, ymax = mean_mass_g + sd_mass_g),
+                position = position_dodge(width = 0.75), width = 0.2) +
+  labs(title = "Mean Body Mass of Penguins by Species and Island",
+       subtitle = "Error bars represent standard deviation",
+       x = "Species",
+       y = "Mean Body Mass (g)") +
+  theme_minimal()
+
+mass_compare_plot
+```
+
+When to use parallel and direct plotting
+- Parallel: When you want to save the summary table as a .csv or .rds file for you final report or to share the data
+- Direct: During the exploration phase when you want to quickly visualise your data.
+
+Note: Having a summary table can help you identify issues that appear in your graphs.
+
+
+Saving, exporting and version milestones
+```{r}
+# Create output directories if they do not exist:
+if (!dir.exists("outputs/figures")) dir.create("outputs/figures") # folder for figs
+if (!dir.exists("outputs/tables")) dir.create("outputs/tables") # folder for tables
+if (!dir.exists("Rdata")) dir.create("Rdata") # folder for Rdata objects
+```
+
+Saving tables
+```{r}
+# 1. CSV file
+#write_csv(Penguin_summary,"outputs/tables/penguin_species_mass_summary.csv")
+# 2. RDS file
+#saveRDS(Penguin_summary,"outputs/tables/penguin_species_mass_summary.rds")
+```
+
+
+Saving figures
+```{r}
+ggsave("outputs/mass_compare_plot.png", 
+       plot = mass_compare_plot, 
+       width = 120, height = 120, 
+       units = "mm", dpi = 300)
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Running Code
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+1 + 1
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
