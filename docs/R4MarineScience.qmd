@@ -125,8 +125,8 @@ date: "`r format(Sys.time(), '%d %B, %Y')`"
 ```
 
 ### Introduction
-This quatro document covers the workshop content of R4 Marine Science in **MB5370: Techniques in Marine Science 1**. The document contains notes, code, and practical exercises that introduces the user to the R programming language and its applications in marine science. It walks the user through the process of data set management: importing, understanding the data, cleaning, manipulating, and visualisation.
 
+This quatro document covers the workshop content of R4 Marine Science in **MB5370: Techniques in Marine Science 1**. The document contains notes, code, and practical exercises that introduces the user to the R programming language and its applications in marine science. It walks the user through the process of data set management: importing, understanding the data, cleaning, manipulating, and visualisation.
 
 ### Setup & Formatting
 
@@ -211,7 +211,7 @@ mangrove_data <- read_csv(
 When data is imported into RStudio, it can be stored in your environment memory in 2 ways: a Legacy Base R data.frame, or a tibble if you're using modern tidyverse commands. Understanding how these two data frame types operate is important for error diagnostics.
 
 | Functional Behaviour | R Data Frame | Modern Tidyverse |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | Console Output | Prints every row and column. May cause freezing if the table is too large | Limits printing to the first 10 rows and columns, fit to the width of your screen. Summarizes the hidden rows cleanly. |
 | Vector Verification | Prints only text names of column fields. To view more infomation, additional independent functions must be run. E.g. str() or class() | Prints the variable vector type beneath the column names. E.g \`\<chr\>\`, \`\<dbl\>\`, \`\<fct\>\`. |
 | Partial Matching Trap | Allows partial matching. For example: if there's a column named salinity_ppt, calling df\$sal will silently extract the column name without warning. R silently guesses which column you're referring to, allowing typing errors to go unnoticed and it may mess up your results. | Disallows partial matching. Requires the full column name, and if it doesn't match, it will return"NULL" and tell you that the column doesn't exist. |
@@ -371,7 +371,6 @@ Penguin_summary <- penguins |>
 print(Penguin_summary)
 ```
 
-
 Parallel and Direct Plotting
 
 ```{r}
@@ -422,14 +421,12 @@ ggplot(aes(x = species, y = mean_mass_g, colour = island)) +
 mass_compare_plot
 ```
 
-When to use parallel and direct plotting
-- Parallel: When you want to save the summary table as a .csv or .rds file for you final report or to share the data
-- Direct: During the exploration phase when you want to quickly visualise your data.
+When to use parallel and direct plotting - Parallel: When you want to save the summary table as a .csv or .rds file for you final report or to share the data - Direct: During the exploration phase when you want to quickly visualise your data.
 
 Note: Having a summary table can help you identify issues that appear in your graphs.
 
-
 Saving, exporting and version milestones
+
 ```{r}
 # Create output directories if they do not exist:
 if (!dir.exists("outputs/figures")) dir.create("outputs/figures") # folder for figs
@@ -438,6 +435,7 @@ if (!dir.exists("Rdata")) dir.create("Rdata") # folder for Rdata objects
 ```
 
 Saving tables
+
 ```{r}
 # 1. CSV file
 #write_csv(Penguin_summary,"outputs/tables/penguin_species_mass_summary.csv")
@@ -445,8 +443,8 @@ Saving tables
 #saveRDS(Penguin_summary,"outputs/tables/penguin_species_mass_summary.rds")
 ```
 
-
 Saving figures
+
 ```{r}
 ggsave("outputs/mass_compare_plot.png", 
        plot = mass_compare_plot, 
@@ -454,16 +452,14 @@ ggsave("outputs/mass_compare_plot.png",
        units = "mm", dpi = 300)
 ```
 
-
-
-
 ------------------------------------------------------------------------
 
-### Workshop 2:  Advanced Data Wrangling: Extracting ecological signals from noisy systems
+### Workshop 2: Advanced Data Wrangling: Extracting ecological signals from noisy systems
 
-[Insert information on workshop 2 here]
+\[Insert information on workshop 2 here\]
 
 ##### Tidying Data
+
 ```{r}
 # Load the tidyverse package (hashed out to prevent reloading if already loaded)
 # library(tidyverse)
@@ -471,16 +467,17 @@ table1
 table2
 table3
 ```
+
 From these examples above, only table 1 has "Tidy" data. Having "Tidy" data brings clarity and consistency to your data set, making it easier to work with and analyze. With your variables in a column, it becomes easier to manipulate and transform.
 
 For a data set to be considered tidy, it must meet the following criteria:
 
-1. Each variable must have its own column.
-2. Each observation must have its own row.
-3. Each value must have its own cell.
-
+1.  Each variable must have its own column.
+2.  Each observation must have its own row.
+3.  Each value must have its own cell.
 
 ##### Pivoting data to make it tidy
+
 Although having tidy data us convenient and useful, not all data sets are tidy. Some data sets may have variables spread across multiple columns, or observations spread across multiple rows. In these cases, we can use the pivot_longer() and pivot_wider() functions to reshape the data into a tidy format.But before we can do that, it's important to understand what each variable and observation means. Only then can you resolve one of the two common problems with untidy data:
 
 - Variables are stored in multiple columns
@@ -495,6 +492,7 @@ table4a_long
 ```
 
 Trying an example on the Billboard data set
+
 ```{r}
 billboard
 
@@ -525,6 +523,7 @@ billboard |>
 ```
 
 Trying another pivot_longer() example.
+
 ```{r}
 df <- tribble(
   ~id,  ~bp1, ~bp2,
@@ -553,6 +552,7 @@ table2_wide
 ```
 
 Another example of using the pivot_wider() function to tidy data.
+
 ```{r}
 cms_patient_experience
 cms_patient_experience |> 
@@ -570,6 +570,7 @@ cms_patient_experience |>
 ```
 
 A third example of using the pivot_wider() function to tidy data.
+
 ```{r}
 df <- tribble(
   ~id, ~measurement, ~value,
@@ -589,6 +590,7 @@ df |>
 ```
 
 ##### Pivoting exercises with Palmer Penguins data set
+
 ```{r}
 #Loading data set
 #library(palmerpenguins)
@@ -636,6 +638,7 @@ head(mass_matrix)
 ```
 
 ##### Separating and uniting data tables
+
 ```{r}
 #In the example table below, rate has two variables listed in a single column. 
 table3
@@ -658,7 +661,6 @@ table5
 table5 %>% 
   unite(new, century, year, sep = "") #sep ="" means that there will be no space between the two columns when they are combined.
 ```
-
 
 ##### Wrangling strings and dates
 
@@ -711,6 +713,7 @@ print(sensor_clean)
 ##### Joining Tables
 
 Sometimes infomation may be spliot across multiple tables. In these cases, we can use the join functions to combine the tables into a single table. Left_join() is used to keeps all the rows from your left table and match the data from your right table. If a match is missing, the gap will be filled with NA.
+
 ```{r}
 # Table 1: Biological observation data
 observations <- tibble(
@@ -750,7 +753,9 @@ missing_context <- observations |>
   anti_join(site_metadata, by = join_by(site_code))
 print(missing_context)
 ```
+
 ##### Handling Missing Values
+
 When dealing with data, it's common to encounter missing values. These can be represented as NA, NULL, or other placeholders. With missing values in the data set, conducting analyses can bring about errors or misleading results. Therefore, it's important to know how to deal with missing data.
 
 ```{r}
@@ -831,10 +836,13 @@ clean_log <- sensor_log |>
   drop_na(salinity)
 print(clean_log)
 ```
+
 ------------------------------------------------------------------------
 
 ##### Practical Exercises: Penguins, Pivots, and Joining Data
+
 **Exercise 1:Cleaning the messy metadata**
+
 ```{r}
 # Make sure packages are loaded
 
@@ -864,8 +872,7 @@ clean_metadata <- island_metadata |>
 print(clean_metadata)
 ```
 
-**Exercise 2: The Relational Join**
-Task: Create a new object called penguins_spatial. Use a left_join() to attach your clean_metadata to the main penguins dataset. Hint: Because the column containing the island names is called island in the penguins dataset, and island_name in your metadata, you will need to specify how they match using by = join_by(island == island_name).
+**Exercise 2: The Relational Join** Task: Create a new object called penguins_spatial. Use a left_join() to attach your clean_metadata to the main penguins dataset. Hint: Because the column containing the island names is called island in the penguins dataset, and island_name in your metadata, you will need to specify how they match using by = join_by(island == island_name).
 
 ```{r}
 penguins_spatial <- penguins |>
@@ -874,14 +881,9 @@ penguins_spatial <- penguins |>
 head(penguins_spatial)
 ```
 
-**Exercise 3: The Wide Summary Matrix**
-A collaborator has asked for a clean, publication-ready table showing the maximum body mass recorded for each species, separated by island.
+**Exercise 3: The Wide Summary Matrix** A collaborator has asked for a clean, publication-ready table showing the maximum body mass recorded for each species, separated by island.
 
-Task: Starting with your penguins_spatial dataset:
-Drop any missing values in the body_mass_g column.
-1) Group by species and island.
-2) Summarise the data to find the maximum body mass (max()).
-3) Pivot the dataset wider so that the species form the rows, and the islands form the columns.
+Task: Starting with your penguins_spatial dataset: Drop any missing values in the body_mass_g column. 1) Group by species and island. 2) Summarise the data to find the maximum body mass (max()). 3) Pivot the dataset wider so that the species form the rows, and the islands form the columns.
 
 ```{r}
 penguin_mass_matrix <- penguins_spatial |>
