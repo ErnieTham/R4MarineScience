@@ -125,8 +125,8 @@ date: "`r format(Sys.time(), '%d %B, %Y')`"
 ```
 
 ### Introduction
+This quatro document covers the workshop content of R4 Marine Science in **MB5370: Techniques in Marine Science 1**. The document contains notes, code, and practical exercises that introduces the user to the R programming language and its applications in marine science. It walks the user through the process of data set management: importing, understanding the data, cleaning, manipulating, and visualisation.
 
-\[Workshop 1 and 2, \]
 
 ### Setup & Formatting
 
@@ -457,29 +457,438 @@ ggsave("outputs/mass_compare_plot.png",
 
 
 
+------------------------------------------------------------------------
+
+### Workshop 2:  Advanced Data Wrangling: Extracting ecological signals from noisy systems
+
+[Insert information on workshop 2 here]
+
+##### Tidying Data
+```{r}
+# Load the tidyverse package (hashed out to prevent reloading if already loaded)
+# library(tidyverse)
+table1
+table2
+table3
+```
+From these examples above, only table 1 has "Tidy" data. Having "Tidy" data brings clarity and consistency to your data set, making it easier to work with and analyze. With your variables in a column, it becomes easier to manipulate and transform.
+
+For a data set to be considered tidy, it must meet the following criteria:
+
+1. Each variable must have its own column.
+2. Each observation must have its own row.
+3. Each value must have its own cell.
 
 
+##### Pivoting data to make it tidy
+Although having tidy data us convenient and useful, not all data sets are tidy. Some data sets may have variables spread across multiple columns, or observations spread across multiple rows. In these cases, we can use the pivot_longer() and pivot_wider() functions to reshape the data into a tidy format.But before we can do that, it's important to understand what each variable and observation means. Only then can you resolve one of the two common problems with untidy data:
 
-
-
-
-
-
-
-
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
-
-## Running Code
-
-When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+- Variables are stored in multiple columns
+- Observations are stored in multiple rows
 
 ```{r}
-1 + 1
+#Lengthening Data Sets (Increasing the number of rows and decreasing the number of columns)
+table4a
+#The table above has the number of cases in each year stored in separate columns. This is a problem because the year is a variable, and it should be stored in a single column. Pivot_longer() splits the data set by column, and reformats it into the tidy format of observations as rows, columns as variables and values as cell entries.
+table4a_long <- pivot_longer(table4a, cols = c(`1999`, `2000`), names_to = "year", values_to = "cases")
+table4a_long
 ```
 
-You can add options to executable code like this
+Trying an example on the Billboard data set
+```{r}
+billboard
+
+#First view and understand the data set.
+#The first 3 columns are variables, but the columns from week 1 to week 76 aren't tidy. The week is a variable and should be stored in a single column.
+
+billboard |> 
+  pivot_longer(
+    cols = starts_with("wk"), 
+    names_to = "week", 
+    values_to = "rank"
+  )
+
+#Key arguements for pivot_longer():
+# cols: the columns to pivot
+# names_to: the name of the new column that will contain the names of the pivoted columns
+# values_to: the name of the new column that will contain the values of the pivoted
+
+#The appearance of NA values are because of the new structure of the data set. Here, we can add an additional arguement to remove the NA values from the new data set.
+
+billboard |> 
+  pivot_longer(
+    cols = starts_with("wk"), 
+    names_to = "week", 
+    values_to = "rank",
+    values_drop_na = TRUE
+  )
+```
+
+Trying another pivot_longer() example.
+```{r}
+df <- tribble(
+  ~id,  ~bp1, ~bp2,
+   "A",  100,  120,
+   "B",  140,  115,
+   "C",  120,  125
+)
+df
+#This data set has two variables (bp1 and bp2) stored in separate columns. We can use pivot_longer() to reshape the data into a tidy format.
+df |> 
+  pivot_longer(
+    cols = bp1:bp2,
+    names_to = "measurement",
+    values_to = "value"
+  )
+
+```
+
+Now let's try pivoting a data set that has observations stored in multiple rows. We will use the pivot_wider() function.
 
 ```{r}
-#| echo: false
-2 * 2
+table2
+#In the example table above, cases and population are stored in separate rows. This is a problem because each observation should have its own row for the data to be tidy.
+table2_wide <- pivot_wider(table2, names_from = type, values_from = count)
+table2_wide
+```
+
+Another example of using the pivot_wider() function to tidy data.
+```{r}
+cms_patient_experience
+cms_patient_experience |> 
+  distinct(measure_cd, measure_title)
+
+# Pivot wider has the opposite effect of pivot_longer. Instead of choosing new column names, we need to provide the existing columns that will be used to create new columns. In this case, we will use the measure_cd column to create new columns for each measure, and the prf_rate column to fill in the values for each measure. We need to also specify the id_cols argument to indicate which columns should be used as the unique identifier for each row. In this case, we will use the org_npi column as the unique identifier for each row.
+
+cms_patient_experience |> 
+  pivot_wider(
+    id_cols = starts_with("org"),
+    names_from = measure_cd,
+    values_from = prf_rate
+  )
+
+```
+
+A third example of using the pivot_wider() function to tidy data.
+```{r}
+df <- tribble(
+  ~id, ~measurement, ~value,
+  "A",        "bp1",    100,
+  "B",        "bp1",    140,
+  "B",        "bp2",    115, 
+  "A",        "bp2",    120,
+  "A",        "bp3",    105
+)
+
+# We'll take the names_from() the measurement column and the values_from() the value column. 
+df |> 
+  pivot_wider(
+    names_from = measurement,
+    values_from = value
+  )
+```
+
+##### Pivoting exercises with Palmer Penguins data set
+```{r}
+#Loading data set
+#library(palmerpenguins)
+
+#Creating a long format data set from the penguins data set. 
+penguins_long <- penguins |>
+  pivot_longer(
+    cols = c(bill_length_mm, bill_depth_mm, flipper_length_mm, body_mass_g),
+    names_to = "measurement_type",
+    values_to = "value"
+  )
+head(penguins_long) #Viewing the first 6 rows of the long format data set.
+
+#This lengthened format is what ggplot needs for multi-panel faceting
+penguins_long |>
+  drop_na(value) |>
+  ggplot(aes(x = value, fill = species)) +
+  geom_histogram(bins = 30, alpha = 0.7, colour = "black") +
+  facet_wrap(~ measurement_type, scales = "free_x") +
+  theme_minimal() +
+  labs(
+    title = "Morphometric distributions across penguin species",
+    x = "Measurement value",
+    y = "Frequency"
+  )
+
+# Creating a summary for mean body mass for each species on each island
+mass_summary <- penguins |>
+  drop_na(body_mass_g) |>
+  group_by(species, island) |>
+  summarise(mean_mass = mean(body_mass_g)
+)
+
+head(mass_summary)
+
+#While the output may be tidy, it's not ideal for publication and presentation. Convert the island name values into column headers to form a matrix of species by island.
+
+mass_matrix <- mass_summary |>
+  pivot_wider(
+    names_from = island,
+    values_from = mean_mass
+  )
+
+head(mass_matrix)
+```
+
+##### Separating and uniting data tables
+```{r}
+#In the example table below, rate has two variables listed in a single column. 
+table3
+
+#Using the separate command we can split the rate column into cases and population.
+table3 %>% 
+  separate(rate, into = c("cases", "population"))
+
+#When separating, the column values are listed as <chr> by default. But since they are actually numbers, we can convert them to <int> using the convert = TRUE argument.
+table3 %>% 
+  separate(rate, into = c("cases", "population"), convert = TRUE)
+
+#You can also separate by a specific character using the sep. argument. For example, if we wanted to separate year into century and year, we could use the following code:
+table3 %>% 
+  separate(year, into = c("century", "year"), sep = 2)
+
+#Unite does the opposite of separate. It combines multiple columns into a single column. For example, if we wanted to combine the century and year columns back into a single year column, we could use the following code:
+table5
+
+table5 %>% 
+  unite(new, century, year, sep = "") #sep ="" means that there will be no space between the two columns when they are combined.
+```
+
+
+##### Wrangling strings and dates
+
+When dealing with data sets from multiple sources, it's common to encounter inconsistencies in the formatting of information. A common example is the formatting of dates. Dates can be represented in many different ways, such as "2023-01-01", "01/01/2023", or "January 1, 2023". Before we can deal with the data set, we must first standardize the formatting of the dates and other information.Tidyverse provides us with stringr for text and lubridate for dates.
+
+```{r}
+#stringr
+#Cleaning up a messy data frame of field sites
+messy_sites <- tibble(
+  site_id = c(" Nelly Bay", "nelly_bay", "NELLY BAY", " Geoffrey_Bay ", "geoffrey bay")
+)
+
+clean_sites <- messy_sites |>
+  mutate(
+    site_clean = str_to_lower(site_id), #converting everything to lowercase
+    site_clean = str_trim(site_clean), #Removing leading or trailing whitespaces
+    site_clean = str_replace_all(site_clean, pattern = " ", replacement = "_") #replacing spaces with "_"
+  )
+
+#Note that the order of commands matter, if you had str_trim after str_replace_all, the leading and trailing spaces would have been replaced with "_" instead of being removed.
+
+print(clean_sites)
+
+
+#lubridate
+#library(lubridate)
+
+# Parsing different date formats. Use dmy() or ymd() depending on the format.
+date_1 <- dmy("25/12/2026")
+date_2 <- ymd("2026-12-25")
+
+# R now recognizes these as identical Date objects
+date_1 == date_2
+
+#Creating a tibble of raw sensor data with inconsistent date/time formats
+sensor_data <- tibble(
+  raw_time = c("14-05-2026 08:30:00", "14-05-2026 08:45:00", "14-05-2026 09:00:00"),
+  temperature = c(24.5, 24.6, 24.4)
+)
+
+#Converting the raw_time column to a standardized date-time format and adding exact time stamps using the "_hms" appendage to dmy() function. 
+sensor_clean <- sensor_data |>
+  mutate(
+    true_time = dmy_hms(raw_time)
+  )
+
+print(sensor_clean)
+```
+
+##### Joining Tables
+
+Sometimes infomation may be spliot across multiple tables. In these cases, we can use the join functions to combine the tables into a single table. Left_join() is used to keeps all the rows from your left table and match the data from your right table. If a match is missing, the gap will be filled with NA.
+```{r}
+# Table 1: Biological observation data
+observations <- tibble(
+  site_code = c("NB", "GB", "MI", "NB", "HB"),
+  species = c("Trout", "Snapper", "Trout", "Cod", "Trout"),
+  count = c(5, 2, 1, 3, 8)
+)
+
+# Table 2: Spatial metadata
+site_metadata <- tibble(
+  site_code = c("NB", "GB", "MI", "RP", "WP"),
+  zone = c("Marine National Park", "Conservation Park", "Habitat Protection", "General Use", "Other Use"),
+  lat = c(-19.16, -19.15, -19.14, -19.12, -19.11)
+)
+
+# Joining metadata to our observations
+joined_data <- observations |>
+  left_join(site_metadata, by = join_by(site_code))
+
+print(joined_data)
+
+#We've joined site_metadata to our observations table and now every row of our biological data has a zone and latitude associated with it.
+```
+
+```{r}
+#If we wanted to join rows that have complete matches on both sides, we can use inner_join() instead.
+
+matched_data <- observations |>
+  inner_join(site_metadata, by = join_by(site_code))
+glimpse(matched_data)
+#glimpse shows us that the resulting table has 4 rows, which is the number of complete matches between the two tables. The unmatched rows from both tables have been dropped.
+```
+
+```{r}
+#anti_join doesn't add a new column, it shows the rows from the left table that do not have a match in the right table. It's a very useful diagnostic tool.
+missing_context <- observations |>
+  anti_join(site_metadata, by = join_by(site_code))
+print(missing_context)
+```
+##### Handling Missing Values
+When dealing with data, it's common to encounter missing values. These can be represented as NA, NULL, or other placeholders. With missing values in the data set, conducting analyses can bring about errors or misleading results. Therefore, it's important to know how to deal with missing data.
+
+```{r}
+#Using mutate and na_if we can replace errors or missing values.
+logger_data <- tibble(
+  depth_m = c(10, 20, 30, 40),
+  temp_c = c(24.5, 24.1, -999, 23.5)) # -999 is a known sensor error code (legacy error)
+
+# Converting the -999 error codes to true NA values
+fixed_logger <- logger_data |>
+  mutate(temp_c = na_if(temp_c, -999))
+
+print(logger_data)
+print(fixed_logger)
+
+#Sometimes the absence of a data point could mean that it's a known fixed number (most commonly 0). In this case we can use coalesce() to replace NA values with a fixed number.
+
+# Simulate some count data
+shark_counts <- tibble(
+  site = c("Reef_A", "Reef_B", "Reef_C"),
+  shark_count = c(3, NA, 5)) # The NA here actually means 0 sharks were seen
+
+# Replace NA with 0 
+shark_fixed <- shark_counts |>
+  mutate(shark_count = coalesce(shark_count, 0))
+
+print(shark_fixed)
+
+#If you use coalesce(primary_sensor, backup_sensor), it will replace NA values in the primary_sensor column, but if values from the primary sensor are missing it fills it with the backup_sensor If both are NA, it will remain NA.
+```
+
+```{r}
+#The case of NaNs (Not a number) occurs most when calculating metrics like Catch Per Unit Effort (CPUE) for a site where both the catch and the effort were zero. It returns an indeterminate result (mathematically impossible)
+
+cpue_data <- tibble(
+  site = c("Bay_1", "Bay_2"),
+  catch = c(10, 0),
+  effort_hours = c(2, 0))
+
+# Calculating CPUE (catch / effort)
+cpue_calc <- cpue_data |>
+  mutate(
+    cpue = catch / effort_hours)
+
+print(cpue_calc)
+
+#R treats NaN the same as NA. However if you need to audit your data for mathematical errors, you can use the is.nan() function to identify NaN values in your data set.
+```
+
+```{r}
+#Implicit missing values and the zero-data framework
+
+raw_catch <- tibble(
+  site = c("Reef_1", "Reef_1", "Reef_2"),
+  species = c("Pmaculatus", "Pleopardus", "Pmaculatus"),
+  count = c(5, 2, 8))
+print(raw_catch)
+
+#From the data above, we can see that Reef_2 has no records for Pleopardus, despite Reef_2 being surveyed. In this case, knowing where a species is not found is important and the we can use the complete() function to fill in the missing combinations of site and species with a count of 0.
+# Force inclusion of hidden zero-catch data
+full_catch_matrix <- raw_catch |>
+  complete(site, species, fill = list(count = 0))
+
+print(full_catch_matrix)
+```
+
+```{r}
+#The nuclear option
+#Sometimes when there are a lot of NA values, you may have no chocie but to remove the entire row using drop_na().
+sensor_log <- tibble(
+  day = 1:4,
+  salinity = c(35.2, 35.1, NA, 35.3)
+)
+print(sensor_log)
+
+# Remove any row where salinity is missing
+clean_log <- sensor_log |>
+  drop_na(salinity)
+print(clean_log)
+```
+------------------------------------------------------------------------
+
+##### Practical Exercises: Penguins, Pivots, and Joining Data
+**Exercise 1:Cleaning the messy metadata**
+```{r}
+# Make sure packages are loaded
+
+#library(tidyverse)
+#library(palmerpenguins)
+
+# The messy metadata provided by your colleague
+island_metadata <- tibble(
+  island_name = c(" biscoe", "Dream ", "Torgersen"),
+  station_install = c("15/01/2003", "22-03-2004", "05/11/2001"),
+  latitude = c(-64.81, -64.73, -64.76)
+)
+```
+
+Task: Create a new object called clean_metadata. Using mutate(), stringr, and lubridate, fix the island_name column so that it perfectly matches the island column in the penguins dataset (hint: watch out for those hidden spaces!). Then, convert the station_install column into a proper Date object.
+
+```{r}
+#So to clean up the data set, we will first deal with the island_name column and then set the date format for the station_install column.
+
+clean_metadata <- island_metadata |>
+  mutate(
+    island_name = str_trim(island_name),#remove lead and trail whitespaces
+    island_name = str_to_title(island_name), # Capitalize first letter of each word,
+    station_install = dmy(station_install)
+  )
+
+print(clean_metadata)
+```
+
+**Exercise 2: The Relational Join**
+Task: Create a new object called penguins_spatial. Use a left_join() to attach your clean_metadata to the main penguins dataset. Hint: Because the column containing the island names is called island in the penguins dataset, and island_name in your metadata, you will need to specify how they match using by = join_by(island == island_name).
+
+```{r}
+penguins_spatial <- penguins |>
+  left_join(clean_metadata, by = join_by(island == island_name))
+
+head(penguins_spatial)
+```
+
+**Exercise 3: The Wide Summary Matrix**
+A collaborator has asked for a clean, publication-ready table showing the maximum body mass recorded for each species, separated by island.
+
+Task: Starting with your penguins_spatial dataset:
+Drop any missing values in the body_mass_g column.
+1) Group by species and island.
+2) Summarise the data to find the maximum body mass (max()).
+3) Pivot the dataset wider so that the species form the rows, and the islands form the columns.
+
+```{r}
+penguin_mass_matrix <- penguins_spatial |>
+  drop_na(body_mass_g) |> #Getting rid of NA values
+  group_by(species, island) |> #Grouping by species and island
+  summarise(max_mass = max(body_mass_g), .groups = "drop") |> #.groups = "drop" prevents unintended grouping. Finding maximum body mass for each species on each island
+  pivot_wider(names_from = island, values_from = max_mass) #Pivoting wider so islands form columns
+
+print(penguin_mass_matrix)
 ```
