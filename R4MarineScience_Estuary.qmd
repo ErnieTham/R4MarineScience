@@ -430,6 +430,8 @@ fish_stats <- catch_data_final |>
     sd_catch = sd(count, na.rm = TRUE),
     sd_salinity = sd(mean_salinity, na.rm = TRUE),
     mean_salinity = mean(mean_salinity, na.rm = TRUE),
+    sem_catch = sd(count, na.rm = TRUE) /
+      sqrt(sum(!is.na(count))),
     .groups = "drop"
   )
 
