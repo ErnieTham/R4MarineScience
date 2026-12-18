@@ -310,22 +310,22 @@ sal_sum <-
   catch_data_final |>
   group_by(zone) |>
   summarise(
-    sem_salinity = sd(mean_salinity) / sqrt(n()), #Creates standard error of mean
+    sem_salinity = sd(mean_salinity,  na.rm = TRUE) / sqrt(n()), #Creates standard error of mean
     sd_salinity = sd(mean_salinity, na.rm = TRUE),
-    median_salinity = median(mean_salinity, na.rm = TRUE),
+    mean_salinity = mean(mean_salinity, na.rm = TRUE),
     .groups = "drop"
   )
 
 #Salinity plot
 
 sal_sum |> 
-  ggplot(aes(x = zone, y = median_salinity)) +
+  ggplot(aes(x = zone, y = mean_salinity)) +
   geom_point() +
-  geom_errorbar(aes(ymin = median_salinity - sd_salinity, ymax = median_salinity + sd_salinity), width = 0.2) +
+  geom_errorbar(aes(ymin = mean_salinity - sd_salinity, ymax = mean_salinity + sd_salinity), width = 0.2) +
   theme_minimal() +
-  labs(lower = "Median Salinity by Zone with Standard Deviation Error Bars",
+  labs(lower = "Mean Salinity by Zone with Standard Deviation Error Bars",
     x = "Zone",
-    y = "Median Salinity (ppt)")
+    y = "Mean Salinity (ppt)")
 ```
 
 **Temperature**
@@ -480,7 +480,7 @@ fish_stats |>
     panel.spacing = unit(1.2, "lines")
   ) +
   labs(
-    title = "Predatory Fish Abundance across Estuarine Salinity Gradients",
+    title = "Predatory Fish Abundance across Estuarine \nSalinity Gradients",
     subtitle = "Ross River Estuary System, May 2026",
     x = "Spatial Zone",
     y = expression("Abundance (n day"^{-1}*")") #Used regex for superscript
