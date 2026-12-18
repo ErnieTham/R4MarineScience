@@ -387,11 +387,11 @@ Now that we have our results we can construct a multi-panel plot showing how the
 ```{r}
 # Salinity plot reconstruction
 sal_sum |>
-  ggplot(aes(x = zone, y = median_salinity)) +
+  ggplot(aes(x = zone, y = mean_salinity)) +
   geom_errorbar(
     aes(
-      ymin = median_salinity - sd_salinity,
-      ymax = median_salinity + sd_salinity
+      ymin = mean_salinity - sd_salinity,
+      ymax = mean_salinity + sd_salinity
     ),
     width = 0.15,
     linewidth = 0.8,
@@ -406,9 +406,9 @@ sal_sum |>
   ) +
   theme_classic(base_size = 13) +
   labs(
-    title = "Median Salinity by Zone with Standard Deviation Error Bars",
+    title = "Mean Salinity by Zone with Standard Deviation Error Bars",
     x = "Zone Type",
-    y = "Median Salinity (ppt)"
+    y = "Mean Salinity (ppt)"
   ) +
   theme(
     plot.title = element_text(face = "bold", size = 16),
@@ -426,8 +426,10 @@ sal_sum |>
 fish_stats <- catch_data_final |>
   group_by(zone, scientific_name) |>
   summarise(
-    mean_catch = mean(count),
-    sem_catch = sd(count) / sqrt(n()),
+    mean_catch = mean(count, na.rm = TRUE),
+    sd_catch = sd(count, na.rm = TRUE),
+    sd_salinity = sd(mean_salinity, na.rm = TRUE),
+    mean_salinity = mean(mean_salinity, na.rm = TRUE),
     .groups = "drop"
   )
 
@@ -457,8 +459,8 @@ fish_stats |>
   ) +
   geom_errorbar(   # Adding SE bars
     aes(
-      ymin = mean_catch - sem_catch,
-      ymax = mean_catch + sem_catch
+      ymin = mean_catch - sd_catch,
+      ymax = mean_catch + sd_catch
     ),
     position = position_dodge(0.3),
     width = 0.15,
