@@ -1,2 +1,15 @@
-## A repo with code and data for Techniques in Marine Science 1 (MB5370) - R for Marine Science
-#It contains code and data worked through in the computer workshops for R for Marine Science. Workshop progress is dependent on class speed.
+## R For Marine Science
+
+This repository is the first module in MB5370: Techniques in Marine Science 1. It contains the workshop materials that I've produced in RStudio.
+
+#### Repository Contents
+
+code/ – R scripts and code used for data analysis.
+
+data/ – Datasets used throughout the exercises.
+
+docs/ – Rendered reports and documentation.
+
+outputs/ – Figures, tables and other outputs generated during analysis.
+
+Rdata/ – Saved R data objects.
