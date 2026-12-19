@@ -4,12 +4,12 @@ This repository is the first module in MB5370: Techniques in Marine Science 1. I
 
 #### Repository Contents
 
-code/ – R scripts and code used for data analysis.
+- code/ – R scripts and code used for data analysis.
 
-data/ – Datasets used throughout the exercises.
+- data/ – Datasets used throughout the exercises.
 
-docs/ – Rendered reports and documentation.
+- docs/ – Rendered reports and documentation.
 
-outputs/ – Figures, tables and other outputs generated during analysis.
+- outputs/ – Figures, tables and other outputs generated during analysis.
 
-Rdata/ – Saved R data objects.
+- Rdata/ – Saved R data objects.
